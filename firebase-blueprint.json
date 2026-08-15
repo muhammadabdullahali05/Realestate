@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "agents": {
+      "title": "Agent",
+      "description": "Real estate agent managing properties",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the agent" },
+        "name": { "type": "string", "description": "Full name of the agent" },
+        "initial": { "type": "string", "description": "Two-letter initials for avatar" },
+        "license": { "type": "string", "description": "Professional license number" },
+        "propertiesCount": { "type": "integer", "description": "Number of active properties managed" },
+        "email": { "type": "string", "description": "Professional email address" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "isTopTier": { "type": "boolean", "description": "Whether the agent has a top-tier rating" },
+        "isPremium": { "type": "boolean", "description": "Whether the agent is premium status" },
+        "image": { "type": "string", "description": "URL of the agent avatar image" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "properties": {
+      "title": "Property",
+      "description": "Property listing available for sale or rent",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID for the property" },
+        "title": { "type": "string", "description": "Display title of the property" },
+        "priceRaw": { "type": "integer", "description": "Raw numeric price in PKR" },
+        "priceFormatted": { "type": "string", "description": "Formatted price string (e.g. 125M PKR)" },
+        "type": { "type": "string", "description": "Type of property: House, Apartment, Commercial" },
+        "address": { "type": "string", "description": "Street address" },
+        "city": { "type": "string", "description": "City location" },
+        "bedrooms": { "type": "integer", "description": "Number of bedrooms" },
+        "bathrooms": { "type": "integer", "description": "Number of bathrooms" },
+        "sqft": { "type": "integer", "description": "Square footage of the property" },
+        "image": { "type": "string", "description": "Hero display image URL" },
+        "isPremium": { "type": "boolean", "description": "Whether the listing is premium promoted" },
+        "agentId": { "type": "string", "description": "ID of the managing agent" },
+        "interestedUsersCount": { "type": "integer", "description": "Total number of users showing interest" },
+        "hasUserShowedInterest": { "type": "boolean", "description": "Whether client showed interest in this session" }
+      },
+      "required": ["id", "title", "priceRaw", "type", "city"]
+    },
+    "transactions": {
+      "title": "Transaction",
+      "description": "Historic or active deal transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Transaction identifier (e.g., #TR-8819)" },
+        "buyer": { "type": "string", "description": "Name of the buyer or system role" },
+        "seller": { "type": "string", "description": "Name of the seller or entity" },
+        "property": { "type": "string", "description": "Title or reference to the property" },
+        "date": { "type": "string", "description": "Formatted deal date" },
+        "status": { "type": "string", "description": "Deal state: Sold, Pending, Available" }
+      },
+      "required": ["id", "buyer", "seller", "property", "status"]
+    },
+    "payments": {
+      "title": "Payment",
+      "description": "Invoice or commission payment record",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "description": "Unique invoice ID (e.g., INV-00941)" },
+        "entity": { "type": "string", "description": "Entity description or payor/payee" },
+        "amount": { "type": "string", "description": "Formatted transaction amount with currency" },
+        "method": { "type": "string", "description": "Payment instrument (e.g., Bank Transfer, Cheque)" },
+        "processingDate": { "type": "string", "description": "Payment processing date" },
+        "iconType": { "type": "string", "description": "Visual indicator template code (e.g. apartment, person)" }
+      },
+      "required": ["invoiceNumber", "entity", "amount"]
+    },
+    "inquiries": {
+      "title": "Inquiry",
+      "description": "Client expression of interest on a property",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID for the inquiry (e.g., propId_clientEmail)" },
+        "propertyId": { "type": "string", "description": "ID of the target property" },
+        "propertyTitle": { "type": "string", "description": "Title of the target property" },
+        "agentId": { "type": "string", "description": "ID of the managing agent" },
+        "clientName": { "type": "string", "description": "Full name of the client" },
+        "clientEmail": { "type": "string", "description": "Email address of the client" },
+        "clientPhone": { "type": "string", "description": "Phone number of the client" },
+        "timestamp": { "type": "string", "description": "ISO format date when the client showed interest" }
+      },
+      "required": ["id", "propertyId", "propertyTitle", "agentId", "clientName", "clientEmail"]
+    },
+    "pending_otps": {
+      "title": "Pending OTP Registration",
+      "description": "Temporary record of registration with email OTP code verification",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "phone": { "type": "string" },
+        "otp": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "email", "role", "otp"]
+    }
+  },
+  "firestore": {
+    "/pending_otps/{otpId}": {
+      "schema": "pending_otps",
+      "description": "Collection storing active OTP codes for verification"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "inquiries",
+      "description": "Collection tracking client expressions of interest"
+    },
+    "/agents/{agentId}": {
+      "schema": "agents",
+      "description": "Collection storing managing agent profiles"
+    },
+    "/properties/{propertyId}": {
+      "schema": "properties",
+      "description": "Collection storing real estate property portfolios"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "transactions",
+      "description": "Collection containing commercial transactions history log"
+    },
+    "/payments/{paymentId}": {
+      "schema": "payments",
+      "description": "Collection keeping financial transaction bills and commissions"
+    }
+  }
+}

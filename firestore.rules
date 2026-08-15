@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Shape validations
+    function isValidAgent(data) {
+      return data.id is string 
+        && data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 100;
+    }
+
+    function isValidProperty(data) {
+      return data.id is string 
+        && data.title is string && data.title.size() <= 200
+        && data.type is string && data.type.size() <= 100
+        && data.priceRaw is int;
+    }
+
+    function isValidTransaction(data) {
+      return data.id is string 
+        && data.buyer is string && data.buyer.size() <= 100
+        && data.seller is string && data.seller.size() <= 100
+        && data.property is string && data.property.size() <= 200;
+    }
+
+    function isValidPayment(data) {
+      return data.invoiceNumber is string 
+        && data.entity is string && data.entity.size() <= 200
+        && data.amount is string && data.amount.size() <= 100;
+    }
+
+    function isValidInquiry(data) {
+      return data.id is string
+        && data.propertyId is string && data.propertyId.size() <= 128
+        && data.propertyTitle is string && data.propertyTitle.size() <= 200
+        && data.agentId is string && data.agentId.size() <= 128
+        && data.clientName is string && data.clientName.size() <= 100
+        && data.clientEmail is string && data.clientEmail.size() <= 100;
+    }
+
+    match /agents/{agentId} {
+      allow read: if true;
+      allow create, update: if isValidId(agentId) && isValidAgent(incoming());
+      allow delete: if isValidId(agentId);
+    }
+
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow create, update: if isValidId(propertyId) && isValidProperty(incoming());
+      allow delete: if isValidId(propertyId);
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if true;
+      allow create, update: if isValidId(transactionId) && isValidTransaction(incoming());
+      allow delete: if isValidId(transactionId);
+    }
+
+    match /payments/{paymentId} {
+      allow read: if true;
+      allow create, update: if isValidId(paymentId) && isValidPayment(incoming());
+      allow delete: if isValidId(paymentId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow read: if true;
+      allow create, update: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow delete: if isValidId(inquiryId);
+    }
+
+    match /pending_otps/{otpId} {
+      allow read, write: if true;
+    }
+  }
+}
