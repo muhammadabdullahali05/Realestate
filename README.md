@@ -1,20 +1,109 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 🏡 EstateElite — Real Estate Management System
 
-# Run and deploy your AI Studio app
+EstateElite is a **Database Systems project** that provides a simple platform for managing real estate properties, users, agents, transactions, and client interests.
 
-This contains everything you need to run your app locally.
+The system is designed for the **Pakistani real estate market**, with support for cities such as Islamabad, Lahore, Karachi, Rawalpindi, and Peshawar.
 
-View your app in AI Studio: https://ai.studio/apps/8476faef-d28a-4b18-a558-ee814be01507
+## 🎯 Objectives
 
-## Run Locally
+* Manage property listings
+* Manage users and real estate agents
+* Record property transactions
+* Manage client interests
+* Perform CRUD operations
+* Reduce data redundancy through normalization
+* Demonstrate database integration with a web application
 
-**Prerequisites:**  Node.js
+## ✨ Main Features
 
+* 🏠 Property listing and search
+* 👤 User management
+* 💼 Agent management
+* 💰 Transaction management
+* 📩 Client interest/inquiry management
+* 📊 Admin dashboard
+* 🔍 Property filtering
+* 📱 Responsive web interface
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 🗃️ Database
+
+Main entities/tables:
+
+* `Users`
+* `User_Phone`
+* `Agent`
+* `Property`
+* `Transactions`
+* `Payment`
+* `Interest`
+
+The database was designed using **ERD and normalized up to 3NF**.
+
+## 🛠️ Technology Stack
+
+| Component       | Technology                         |
+| --------------- | ---------------------------------- |
+| Frontend        | React.js, TypeScript, Tailwind CSS |
+| Backend         | Node.js, Express.js                |
+| Database        | Supabase / PostgreSQL              |
+| Authentication  | Supabase Auth                      |
+| Development     | VS Code                            |
+| Version Control | Git & GitHub                       |
+
+## 🌐 Run the Website
+
+Start the development server and open:
+
+**http://localhost:3000**
+
+> Note: This is a local development URL and is only accessible when the project is running on your computer.
+
+## 🏗️ Architecture
+
+```text
+React + Tailwind CSS
+        ↓
+Node.js + Express
+        ↓
+Supabase / PostgreSQL
+```
+
+## 📂 Project Structure
+
+```text
+EstateElite/
+├── frontend/
+├── backend/
+├── database/
+├── screenshots/
+└── README.md
+```
+
+## 🎓 Database Concepts
+
+* ER Diagram
+* Primary Keys
+* Foreign Keys
+* Cardinality
+* 1NF, 2NF, 3NF
+* SQL Queries
+* CRUD Operations
+* Database Relationships
+
+## 🤖 AI-Assisted Development
+
+AI tools were used to assist with:
+
+* UI development
+* Code generation
+* SQL queries
+* Debugging
+* Documentation
+
+All generated code was reviewed and tested as part of the project.
+
+## 👨‍💻 Project Information
+
+**Project:** EstateElite – Real Estate Management System
+**Course:** Database Systems
+**Purpose:** University Academic Project
