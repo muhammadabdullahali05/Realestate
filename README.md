@@ -71,12 +71,27 @@ Supabase / PostgreSQL
 ## 📂 Project Structure
 
 ```text
-EstateElite/
-├── frontend/
-├── backend/
-├── database/
-├── screenshots/
+Realestate/
+├── src/
+│   ├── components/      # Home, Properties, Agents, Admin Dashboard, Login, etc.
+│   ├── App.tsx
+│   ├── data.ts
+│   ├── types.ts
+│   └── firebase.ts
+├── server.ts            # Express server
+├── supabase_setup.sql   # Database schema
+├── firestore.rules
 └── README.md
+```
+
+## 🚀 Run Locally
+
+```bash
+git clone https://github.com/muhammadabdullahali05/Realestate.git
+cd Realestate
+npm install
+cp .env.example .env   # add your keys
+npm run dev
 ```
 
 ## 🎓 Database Concepts
