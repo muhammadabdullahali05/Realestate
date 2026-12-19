@@ -1,36 +1,36 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { HTMLMotionProps, motion, useReducedMotion, Variants } from 'motion/react';
 
 interface MotionWrapperProps {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  key?: any;
 }
 
+/** Shared easing curve — a confident, slightly overshooting ease-out. */
+const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
+
 /**
- * ScrollReveal: Animates elements as they enter the viewport using high-performance Intersection Observer.
- * Respects user's reduced-motion preference automatically.
+ * ScrollReveal: fades content in as it enters the viewport, via
+ * IntersectionObserver. Honours prefers-reduced-motion.
  */
 export function ScrollReveal({ children, className = '', delay = 0 }: MotionWrapperProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  // If user has prefers-reduced-motion, skip translations and fade in cleanly instantly,
-  // or completely disable movement.
-  const variants = {
-    hidden: { 
-      opacity: 0, 
-      y: shouldReduceMotion ? 0 : 20 
+  const variants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 20,
     },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
-      transition: { 
-        duration: 0.4, 
-        ease: [0.25, 1, 0.5, 1], // Smooth easeOut timing function
-        delay 
-      }
-    }
+      transition: {
+        duration: 0.45,
+        ease: EASE_OUT_SOFT,
+        delay,
+      },
+    },
   };
 
   return (
@@ -46,27 +46,18 @@ export function ScrollReveal({ children, className = '', delay = 0 }: MotionWrap
   );
 }
 
-/**
- * PageStaggerContainer & PageStaggerItem: Used to orchestrate brief staggered menu/page load transitions.
- */
+/** Orchestrates a short staggered entrance for a group of children. */
 export function PageStaggerContainer({ children, className = '' }: MotionWrapperProps) {
-  const variants = {
+  const variants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.08,
-      }
-    }
+      transition: { staggerChildren: 0.08 },
+    },
   };
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={variants}
-      className={className}
-    >
+    <motion.div initial="hidden" animate="visible" variants={variants} className={className}>
       {children}
     </motion.div>
   );
@@ -75,19 +66,16 @@ export function PageStaggerContainer({ children, className = '' }: MotionWrapper
 export function PageStaggerItem({ children, className = '' }: MotionWrapperProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  const variants = {
-    hidden: { 
-      opacity: 0, 
-      y: shouldReduceMotion ? 0 : 15 
+  const variants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 15,
     },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
-      transition: { 
-        duration: 0.35, 
-        ease: [0.25, 1, 0.5, 1] 
-      }
-    }
+      transition: { duration: 0.35, ease: EASE_OUT_SOFT },
+    },
   };
 
   return (
@@ -97,19 +85,17 @@ export function PageStaggerItem({ children, className = '' }: MotionWrapperProps
   );
 }
 
-/**
- * DynamicHoverCard: Adds subtle scale and shadow lift to cards on hover.
- */
+/** Adds a subtle lift and shadow to cards on hover. */
 export function DynamicHoverCard({ children, className = '' }: MotionWrapperProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      whileHover={shouldReduceMotion ? {} : { 
-        scale: 1.02, 
-        y: -4,
-        transition: { duration: 0.25, ease: 'easeOut' }
-      }}
+      whileHover={
+        shouldReduceMotion
+          ? undefined
+          : { scale: 1.02, y: -4, transition: { duration: 0.25, ease: 'easeOut' } }
+      }
       className={`transition-shadow duration-300 ease-out hover:shadow-xl ${className}`}
     >
       {children}
@@ -117,16 +103,18 @@ export function DynamicHoverCard({ children, className = '' }: MotionWrapperProp
   );
 }
 
-/**
- * TouchButton: Provides click-shrink and hover lift for standard CTAs and buttons.
- */
-export function TouchButton({ children, className = '', ...props }: MotionWrapperProps & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+/** Click-shrink and hover-lift for CTAs. */
+export function TouchButton({
+  children,
+  className = '',
+  ...props
+}: HTMLMotionProps<'button'> & { children?: React.ReactNode }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.button
-      whileHover={shouldReduceMotion ? {} : { scale: 1.015 }}
-      whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
+      whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
       transition={{ duration: 0.15, ease: 'easeInOut' }}
       className={className}
       {...props}

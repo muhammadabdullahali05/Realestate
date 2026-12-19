@@ -93,50 +93,58 @@ function ProfileImageUploader({
     : 'VIP';
 
   return (
-    <div 
-      className={`relative group flex sm:flex-row flex-col items-center gap-4 border-2 border-dashed rounded-2xl p-4 transition-all ${
-        isDragging 
-          ? 'border-blue-500 bg-blue-50/50 scale-[1.01]' 
-          : 'border-slate-100 hover:border-blue-200 bg-slate-50/50 hover:bg-slate-50'
+    <div
+      className={`relative group rounded-full transition-all ${
+        isDragging ? 'ring-4 ring-primary/35 scale-[1.03]' : ''
       }`}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <input 
+      <input
         id={fileInputId}
-        type="file" 
-        accept="image/*" 
-        className="hidden" 
+        type="file"
+        accept="image/*"
+        className="sr-only"
         onChange={(e) => e.target.files && e.target.files[0] && handleFileChange(e.target.files[0])}
       />
-      
-      <label htmlFor={fileInputId} className="cursor-pointer flex items-center gap-3">
-        <div className="relative w-14 h-14 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-all">
+
+      <label
+        htmlFor={fileInputId}
+        title="Click or drop an image to change your photo"
+        className="cursor-pointer block"
+      >
+        <span className="sr-only">
+          {isUploading ? 'Uploading profile photo' : 'Change profile photo'}
+        </span>
+
+        <span className="relative grid place-items-center w-16 h-16 rounded-full overflow-hidden border-2 border-outline-variant bg-surface shadow-sm transition-transform group-hover:scale-105">
           {currentUser?.image ? (
-            <img 
-              src={currentUser.image} 
-              alt={currentUser.name} 
+            <img
+              src={currentUser.image}
+              alt=""
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <span className="text-base font-bold text-blue-600 font-sans">{initials}</span>
+            <span className="text-lg font-extrabold text-primary">{initials}</span>
           )}
-          
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <Camera className="w-4 h-4 text-white" />
-          </div>
-        </div>
 
-        <div className="text-left select-none">
-          <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest block">
-            {isUploading ? "Uploading..." : "Change Photo"}
+          <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity grid place-items-center">
+            <Camera className="w-5 h-5 text-white" aria-hidden="true" />
           </span>
-          <span className="text-[9px] text-slate-400 mt-0.5 block max-w-[120px] leading-tight">
-            Drop image or click here to upload
+        </span>
+
+        {/* Always-visible affordance so the avatar reads as editable */}
+        <span className="absolute -bottom-0.5 -right-0.5 grid place-items-center w-6 h-6 rounded-full bg-primary text-on-primary ring-2 ring-surface">
+          <Camera className="w-3 h-3" aria-hidden="true" />
+        </span>
+
+        {isUploading && (
+          <span className="absolute inset-0 grid place-items-center rounded-full bg-surface/80 text-[9px] font-bold uppercase tracking-widest text-primary">
+            …
           </span>
-        </div>
+        )}
       </label>
     </div>
   );
@@ -198,6 +206,21 @@ export default function AdminDashboardView({
   const lahoreCount = representedProperties.filter(p => p.city === 'Lahore').length;
   const islamabadCount = representedProperties.filter(p => p.city === 'Islamabad').length;
 
+  // Valuation split used by the dashboard chart, derived from the real
+  // portfolio rather than hard-coded figures.
+  const valuationBuckets = (['Lahore', 'Islamabad'] as const).flatMap((cityName) =>
+    [true, false].map((premium) => ({
+      key: `${cityName}-${premium ? 'premium' : 'standard'}`,
+      label: `${cityName === 'Islamabad' ? 'Isloo' : cityName} ${premium ? 'premium' : 'standard'}`,
+      premium,
+      city: cityName,
+      total: representedProperties
+        .filter((p) => p.city === cityName && !!p.isPremium === premium)
+        .reduce((sum, p) => sum + (p.priceRaw || 0), 0),
+    })),
+  );
+  const peakValuation = Math.max(1, ...valuationBuckets.map((bucket) => bucket.total));
+
   // --- CLIENT-SPECIFIC PROPERTIES ---
   // Find properties where current client showed interest
   const interestedProperties = properties.filter(p => p.hasUserShowedInterest);
@@ -254,19 +277,19 @@ export default function AdminDashboardView({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
           {/* Curated Client Portfolio Left columns */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="glass-card p-6 rounded-3xl border border-white/5 shadow-lg">
+            <div className="glass-card p-6 rounded-3xl border border-outline-variant shadow-lg">
               <div className="flex justify-between items-center mb-6">
                 <div>
                   <span className="text-[10px] text-secondary font-bold tracking-wider uppercase block">YOUR PORTFOLIO WATCHLIST</span>
                   <h3 className="font-sans text-title-md font-bold text-on-surface mt-1">Expressed VIP Interests</h3>
                 </div>
-                <span className="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-on-surface-variant font-bold">
+                <span className="text-xs px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-bold">
                   {interestedProperties.length} Properties Saved
                 </span>
               </div>
 
               {interestedProperties.length === 0 ? (
-                <div className="p-12 text-center bg-white/5 rounded-2xl border border-dashed border-white/10">
+                <div className="p-12 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant">
                   <Heart className="w-8 h-8 text-secondary/40 mx-auto mb-3" />
                   <p className="text-sm font-semibold text-on-surface-variant">No active properties saved on your checklist yet.</p>
                   <p className="text-xs text-on-surface-variant/70 mt-1 max-w-sm mx-auto">
@@ -278,13 +301,13 @@ export default function AdminDashboardView({
                   {interestedProperties.map((p) => (
                     <div 
                       key={p.id}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                      className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant hover:border-outline-variant transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
                     >
                       <div className="flex items-center gap-4 cursor-pointer" onClick={() => onSelectProperty(p.id)}>
                         <img 
                           src={p.image} 
                           alt={p.title} 
-                          className="w-16 h-16 rounded-xl object-cover border border-white/10"
+                          className="w-16 h-16 rounded-xl object-cover border border-outline-variant"
                         />
                         <div>
                           <h4 className="text-xs font-extrabold text-on-surface hover:text-primary transition-colors">{p.title}</h4>
@@ -314,7 +337,7 @@ export default function AdminDashboardView({
                         <button
                           type="button"
                           onClick={() => setSubmittingCommentId(p.id === submittingCommentId ? null : p.id)}
-                          className="px-3 py-1.5 rounded-lg border border-white/10 text-[10.5px] text-on-surface hover:bg-white/5 font-bold uppercase tracking-wider flex items-center gap-1.5 w-full sm:w-auto justify-center cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg border border-outline-variant text-[10.5px] text-on-surface hover:bg-surface-container-low font-bold uppercase tracking-wider flex items-center gap-1.5 w-full sm:w-auto justify-center cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           Brief Advisor
@@ -323,7 +346,7 @@ export default function AdminDashboardView({
                         <button
                           type="button"
                           onClick={() => onToggleInterest(p.id)}
-                          className="p-1 px-2.5 rounded-lg border border-error/25 bg-error/10 hover:bg-error/20 text-error-container hover:text-red-400 text-xs transition-all cursor-pointer"
+                          className="p-1 px-2.5 rounded-lg border border-error/25 bg-error/10 hover:bg-error/20 text-error text-xs transition-all cursor-pointer"
                           title="Withdraw Interest"
                         >
                           ✕
@@ -332,12 +355,12 @@ export default function AdminDashboardView({
 
                       {/* Briefing Textbox */}
                       {submittingCommentId === p.id && (
-                        <div className="w-full mt-3 bg-[#0a0f18] p-3 rounded-xl border border-white/5 space-y-2">
+                        <div className="w-full mt-3 bg-[#0a0f18] p-3 rounded-xl border border-outline-variant space-y-2">
                           <textarea
                             value={clientComment}
                             onChange={(e) => setClientComment(e.target.value)}
                             placeholder="Add personal notes or coordination request (e.g. 'Prefer evening calls. Want to discuss structural customizability...')"
-                            className="w-full bg-surface-container border border-white/15 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary font-sans h-16"
+                            className="w-full bg-surface-container border border-outline-variant rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary font-sans h-16"
                           />
                           <div className="flex justify-end gap-2">
                             <button
@@ -384,12 +407,12 @@ export default function AdminDashboardView({
 
           {/* Right Sidebar: VIP Assistant Desk */}
           <div className="space-y-6">
-            <div className="glass-card p-6 rounded-3xl border border-white/5 shadow-lg text-left">
+            <div className="glass-card p-6 rounded-3xl border border-outline-variant shadow-lg text-left">
               <span className="text-[10px] text-primary font-bold tracking-wider uppercase block">ESTATEELITE DESK</span>
               <h3 className="font-sans text-title-md font-bold text-on-surface mt-1 mb-4">Dedicated Escrow Advisors</h3>
               
               <div className="space-y-4">
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface-container-low border border-outline-variant">
                   <div className="w-10 h-10 rounded-full bg-secondary/15 flex items-center justify-center font-bold text-secondary">
                     AR
                   </div>
@@ -400,7 +423,7 @@ export default function AdminDashboardView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface-container-low border border-outline-variant">
                   <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center font-bold text-primary">
                     HM
                   </div>
@@ -413,12 +436,12 @@ export default function AdminDashboardView({
               </div>
             </div>
 
-            <div className="glass-card p-6 rounded-3xl border border-white/5 shadow-lg text-left">
+            <div className="glass-card p-6 rounded-3xl border border-outline-variant shadow-lg text-left">
               <span className="text-[10px] text-secondary font-bold tracking-wider uppercase block">VIP RECENT ACTIVITY LOGS</span>
               <h3 className="font-sans text-title-md font-bold text-on-surface mt-1 mb-4">Live Escrow Registrations</h3>
               <div className="space-y-3">
                 {transactions.slice(0, 3).map((tx, index) => (
-                  <div key={index} className="text-xs border-b border-white/5 pb-2">
+                  <div key={index} className="text-xs border-b border-outline-variant pb-2">
                     <div className="flex justify-between font-bold">
                       <span className="text-primary">{tx.id}</span>
                       <span className="text-secondary">{tx.status}</span>
@@ -447,7 +470,7 @@ export default function AdminDashboardView({
           <ProfileImageUploader currentUser={currentUser} onUpdateProfileImage={onUpdateProfileImage} />
           <div>
             <div className="flex items-center gap-1.5 mb-1">
-              <span className="p-1 px-2.5 rounded-full bg-blue-50 border border-blue-150 text-[10px] font-semibold text-blue-600 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="p-1 px-2.5 rounded-full bg-blue-50 border border-blue-100 text-[10px] font-semibold text-blue-600 uppercase tracking-widest flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-blue-500" />
                 {isAgent ? "Licensed Agent Dashboard" : "System Registry Master Control"}
               </span>
@@ -478,7 +501,7 @@ export default function AdminDashboardView({
       {/* Main Metrics Row */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         {/* Total Value */}
-        <div className="glass-card p-6 rounded-3xl border border-white/5 relative overflow-hidden text-left shadow">
+        <div className="glass-card p-6 rounded-3xl border border-outline-variant relative overflow-hidden text-left shadow">
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] text-on-surface-variant font-bold tracking-widest uppercase block">
@@ -497,7 +520,7 @@ export default function AdminDashboardView({
         </div>
 
         {/* Active Listings count */}
-        <div className="glass-card p-6 rounded-3xl border border-white/5 relative overflow-hidden text-left shadow">
+        <div className="glass-card p-6 rounded-3xl border border-outline-variant relative overflow-hidden text-left shadow">
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] text-on-surface-variant font-bold tracking-widest uppercase block">
@@ -516,7 +539,7 @@ export default function AdminDashboardView({
         </div>
 
         {/* Total Inquiries routed */}
-        <div className="glass-card p-6 rounded-3xl border border-white/5 relative overflow-hidden text-left shadow">
+        <div className="glass-card p-6 rounded-3xl border border-outline-variant relative overflow-hidden text-left shadow">
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] text-on-surface-variant font-bold tracking-widest uppercase block">
@@ -535,7 +558,7 @@ export default function AdminDashboardView({
         </div>
 
         {/* Premium Showcase Deposits */}
-        <div className="glass-card p-6 rounded-3xl border border-white/5 relative overflow-hidden text-left shadow">
+        <div className="glass-card p-6 rounded-3xl border border-outline-variant relative overflow-hidden text-left shadow">
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] text-on-surface-variant font-bold tracking-widest uppercase block">SHOWCASE ESCROW RESERVES</span>
@@ -555,66 +578,65 @@ export default function AdminDashboardView({
       {/* Analytical visualizations & Tables container grids */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
         {/* Left Grid: Valuations Area Distribution comparison chart (Custom styled SVG) */}
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-white/5 text-left flex flex-col justify-between shadow-lg">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-outline-variant text-left flex flex-col justify-between shadow-lg">
           <div>
             <span className="text-[10px] text-primary font-bold tracking-wider uppercase block">ANALYTICS CHART DEPOSIT DATA</span>
             <h2 className="font-sans text-title-md font-bold text-on-surface mt-1">Valuation Distributions Lahore vs Islamabad</h2>
           </div>
 
-          {/* Interactive SVG Bar chart representation */}
-          <div className="h-64 flex flex-col justify-end mt-6">
-            <div className="flex items-end justify-between h-44 gap-8 px-4 border-b border-white/10 relative">
-              
+          {/* Bar chart of portfolio valuation by city and tier */}
+          <div className="mt-6">
+            <div className="flex items-end justify-between h-48 gap-4 sm:gap-8 px-2 border-b border-outline-variant relative">
               {/* grid helper lines */}
-              <div className="absolute inset-x-0 top-0 border-t border-dashed border-white/5 text-[10px]" />
-              <div className="absolute inset-x-0 top-1/3 border-t border-dashed border-white/5 text-[10px]" />
-              <div className="absolute inset-x-0 top-2/3 border-t border-dashed border-white/5 text-[10px]" />
+              <div className="absolute inset-x-0 top-0 border-t border-dashed border-outline-variant" aria-hidden="true" />
+              <div className="absolute inset-x-0 top-1/3 border-t border-dashed border-outline-variant" aria-hidden="true" />
+              <div className="absolute inset-x-0 top-2/3 border-t border-dashed border-outline-variant" aria-hidden="true" />
 
-              {/* Bar 1 Lahore premium */}
-              <div className="flex-1 flex flex-col items-center z-10">
-                <div className="w-12 bg-primary rounded-t-lg transition-all hover:opacity-85 h-[80%] relative group">
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md text-[10px] px-2 py-1 rounded font-bold border border-white/10 hidden group-hover:block whitespace-nowrap">
-                    PKR 450M
+              {valuationBuckets.map((bucket) => {
+                const heightPct = Math.round((bucket.total / peakValuation) * 100);
+                return (
+                  <div
+                    key={bucket.key}
+                    className="flex-1 flex flex-col items-center justify-end h-full z-10 group"
+                  >
+                    <span className="text-[10px] font-bold text-on-surface-variant mb-1.5 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                      {bucket.total > 0 ? `${(bucket.total / 10000000).toFixed(1)} Cr` : 'None'}
+                    </span>
+                    <div
+                      className={`w-10 sm:w-12 rounded-t-lg transition-all duration-500 group-hover:opacity-85 ${
+                        bucket.premium ? 'bg-primary' : 'bg-primary/35'
+                      }`}
+                      style={{ height: `${Math.max(heightPct, bucket.total > 0 ? 4 : 0)}%` }}
+                    />
                   </div>
-                </div>
-                <span className="text-[10px] text-on-surface-variant font-bold uppercase mt-3">LAHORE PREMIUM</span>
-              </div>
+                );
+              })}
+            </div>
 
-              {/* Bar 2 Lahore Standard */}
-              <div className="flex-1 flex flex-col items-center z-10">
-                <div className="w-12 bg-primary/40 rounded-t-lg transition-all hover:opacity-85 h-[55%] relative group">
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md text-[10px] px-2 py-1 rounded font-bold border border-white/10 hidden group-hover:block whitespace-nowrap">
-                    PKR 210M
-                  </div>
-                </div>
-                <span className="text-[10px] text-on-surface-variant font-bold uppercase mt-3">LAHORE STANDARD</span>
-              </div>
+            <div className="flex justify-between gap-4 sm:gap-8 px-2 mt-3">
+              {valuationBuckets.map((bucket) => (
+                <span
+                  key={`${bucket.key}-label`}
+                  className="flex-1 text-center text-[10px] text-on-surface-variant font-bold uppercase tracking-wider"
+                >
+                  {bucket.label}
+                </span>
+              ))}
+            </div>
 
-              {/* Bar 3 Islamabad premium */}
-              <div className="flex-1 flex flex-col items-center z-10">
-                <div className="w-12 bg-secondary rounded-t-lg transition-all hover:opacity-85 h-[95%] relative group">
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md text-[10px] px-2 py-1 rounded font-bold border border-white/10 hidden group-hover:block whitespace-nowrap">
-                    PKR 540M
-                  </div>
-                </div>
-                <span className="text-[10px] text-on-surface-variant font-bold uppercase mt-3">ISLOO PREMIUM</span>
-              </div>
-
-              {/* Bar 4 Islamabad Standard */}
-              <div className="flex-1 flex flex-col items-center z-10">
-                <div className="w-12 bg-secondary/40 rounded-t-lg transition-all hover:opacity-85 h-[40%] relative group">
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md text-[10px] px-2 py-1 rounded font-bold border border-white/10 hidden group-hover:block whitespace-nowrap">
-                    PKR 127M
-                  </div>
-                </div>
-                <span className="text-[10px] text-on-surface-variant font-bold uppercase mt-3">ISLOO STANDARD</span>
-              </div>
+            <div className="flex items-center gap-5 mt-5 pt-4 border-t border-outline-variant">
+              <span className="flex items-center gap-2 text-[11px] font-semibold text-on-surface-variant">
+                <span className="w-3 h-3 rounded-sm bg-primary" aria-hidden="true" /> Premium tier
+              </span>
+              <span className="flex items-center gap-2 text-[11px] font-semibold text-on-surface-variant">
+                <span className="w-3 h-3 rounded-sm bg-primary/35" aria-hidden="true" /> Standard tier
+              </span>
             </div>
           </div>
         </div>
 
         {/* Right Grid: Recent Payments Receipts */}
-        <div className="glass-card p-6 rounded-3xl border border-white/5 text-left flex flex-col justify-between shadow-lg">
+        <div className="glass-card p-6 rounded-3xl border border-outline-variant text-left flex flex-col justify-between shadow-lg">
           <div>
             <span className="text-[10px] text-secondary font-bold tracking-wider uppercase block">ESCROW LEDGERS</span>
             <h2 className="font-sans text-title-md font-bold text-on-surface mt-1">Recent Payments Logs</h2>
@@ -622,7 +644,7 @@ export default function AdminDashboardView({
 
           <div className="space-y-4 mt-6 flex-grow">
             {payments.slice(0, 3).map((p, idx) => (
-              <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
+              <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-surface-container-low border border-outline-variant hover:border-outline-variant transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                     <span className="text-sm text-primary">{p.iconType === 'apartment' ? '🏢' : '👤'}</span>
@@ -644,7 +666,7 @@ export default function AdminDashboardView({
       </section>
 
       {/* Real-time Client Interest Inquiries Panel */}
-      <section className="glass-card p-6 rounded-3xl border border-white/5 text-left shadow-lg mb-8">
+      <section className="glass-card p-6 rounded-3xl border border-outline-variant text-left shadow-lg mb-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <div>
             <span className="text-[10px] text-primary font-bold tracking-wider uppercase block">
@@ -723,7 +745,7 @@ export default function AdminDashboardView({
       </section>
 
       {/* Bottom section: Purge List interactive properties control */}
-      <section className="glass-card p-6 rounded-3xl border border-white/5 text-left shadow-lg">
+      <section className="glass-card p-6 rounded-3xl border border-outline-variant text-left shadow-lg">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <div>
             <span className="text-[10px] text-primary font-bold tracking-wider uppercase block">
@@ -734,14 +756,14 @@ export default function AdminDashboardView({
             </h2>
           </div>
           
-          <span className="px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-on-surface-variant font-bold text-[10px] tracking-wider uppercase">
+          <span className="px-3.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-bold text-[10px] tracking-wider uppercase">
             {representedProperties.length} Registered Landholdings
           </span>
         </div>
 
         <div className="overflow-x-auto">
           {representedProperties.length === 0 ? (
-            <div className="p-12 text-center bg-white/5 rounded-2xl border border-dashed border-white/10">
+            <div className="p-12 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant">
               <Building className="w-8 h-8 text-primary/40 mx-auto mb-3" />
               <p className="text-sm font-semibold text-on-surface-variant">No listings uploaded under-your advisor ID yet.</p>
               <p className="text-xs text-on-surface-variant/70 mt-1 max-w-sm mx-auto">
@@ -751,7 +773,7 @@ export default function AdminDashboardView({
           ) : (
             <table className="w-full border-collapse text-body-sm font-sans">
               <thead>
-                <tr className="border-b border-white/10 text-on-surface-variant font-bold uppercase tracking-wider text-xs">
+                <tr className="border-b border-outline-variant text-on-surface-variant font-bold uppercase tracking-wider text-xs">
                   <th className="py-4 text-left">VIRTUAL HOLDINGS ID</th>
                   <th className="py-4 text-left">PROPERTY DETAILS</th>
                   <th className="py-4 text-left">REGIONAL SECTOR</th>
@@ -762,7 +784,7 @@ export default function AdminDashboardView({
               </thead>
               <tbody className="divide-y divide-white/5 text-on-surface">
                 {representedProperties.map((p) => (
-                  <tr key={p.id} className="hover:bg-white/5 select-none">
+                  <tr key={p.id} className="hover:bg-surface-container-low select-none">
                     <td className="py-4 font-extrabold text-primary text-left">{p.id.toUpperCase()}</td>
                     <td className="py-4 text-left">
                       <div className="font-bold text-on-surface truncate max-w-[200px]">{p.title}</div>
@@ -780,8 +802,9 @@ export default function AdminDashboardView({
                       <button
                         onClick={() => onDeleteProperty(p.id)}
                         type="button"
-                        title="Delete Listing"
-                        className="px-3.5 py-2 rounded-xl bg-error/15 text-error-container hover:bg-error/25 hover:text-red-400 border border-error/20 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center"
+                        title={`Delete ${p.title}`}
+                        aria-label={`Delete ${p.title}`}
+                        className="px-3.5 py-2 rounded-xl bg-error/10 text-error hover:bg-error/20 border border-error/25 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-4 h-4 pointer-events-none" />
                       </button>
