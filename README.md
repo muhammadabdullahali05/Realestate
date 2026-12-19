@@ -16,14 +16,37 @@ The system is designed for the **Pakistani real estate market**, with support fo
 
 ## ✨ Main Features
 
-* 🏠 Property listing and search
+* 🏠 Property listing, keyword search and sorting
 * 👤 User management
 * 💼 Agent management
 * 💰 Transaction management
 * 📩 Client interest/inquiry management
-* 📊 Admin dashboard
-* 🔍 Property filtering
-* 📱 Responsive web interface
+* 📊 Admin dashboard with a portfolio valuation chart
+* 🔍 Filtering by city, type, bedrooms, budget and premium tier
+* 🌓 Light and dark theme, remembered between visits
+* 📱 Responsive layout with a mobile menu and filter sheet
+
+## 🎨 Design & UX
+
+The interface is built on a small design system defined in `src/index.css`:
+
+* **Type scale** — `display`, `headline`, `title`, `body` and `label` tokens.
+* **Semantic colours** — `primary` (blue), `secondary` (bronze accent),
+  `surface`, `outline` and state colours, each with a dark-theme value.
+* **Dark mode** — toggled by a `dark` class on `<html>`, applied before first
+  paint so the page never flashes.
+* **Motion** — scroll reveals, staggered entrances and hover lifts, all of
+  which collapse to no movement under `prefers-reduced-motion`.
+
+UX details worth noting:
+
+* Prices are derived from the raw PKR value and shown in Crore/Lac, plus a
+  per-square-foot figure, so listings can be compared directly.
+* Listing photos fade in over a shimmer placeholder and fall back to a
+  branded tile if the remote image is gone.
+* Loading states use skeletons shaped like the real content.
+* Keyboard focus rings, a skip link, labelled controls and ARIA state are
+  applied across the interactive elements.
 
 ## 🗃️ Database
 
@@ -43,7 +66,8 @@ The database was designed using **ERD and normalized up to 3NF**.
 
 | Component       | Technology                         |
 | --------------- | ---------------------------------- |
-| Frontend        | React.js, TypeScript, Tailwind CSS |
+| Frontend        | React 19, TypeScript, Tailwind CSS v4 |
+| UI              | lucide-react icons, Motion animations |
 | Backend         | Node.js, Express.js                |
 | Database        | Supabase / PostgreSQL              |
 | Authentication  | Supabase Auth                      |

@@ -14,7 +14,9 @@ import {
   Laptop,
   CheckCircle,
   AlertTriangle,
-  X
+  X,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
@@ -44,6 +46,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPopupBlocked, setIsPopupBlocked] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // OTP Verification flow states
   const [verificationStep, setVerificationStep] = useState<'form' | 'otp'>('form');
@@ -261,7 +264,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-6 md:py-16 select-none text-left">
-      <div className="glass-card rounded-[32px] overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[620px] border border-slate-200 shadow-xl relative bg-white">
+      <div className="glass-card rounded-[32px] overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[620px] border border-slate-200 shadow-xl relative bg-surface">
         
         {/* Left Side: Interactive Branding & Activation Guide Panel */}
         <div className="bg-slate-50 relative p-10 md:p-12 flex flex-col justify-between text-left overflow-hidden border-r border-slate-100 transition-all">
@@ -379,7 +382,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
         </div>
 
         {/* Right Side: Interactive Forms with Mode Switching */}
-        <div className="p-8 md:p-12 flex flex-col justify-center text-left bg-white relative">
+        <div className="p-8 md:p-12 flex flex-col justify-center text-left bg-surface relative">
           <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/5 blur-[80px] rounded-full pointer-events-none"></div>
 
           {/* Mode Switcher Tabs */}
@@ -430,7 +433,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mb-5 p-4 bg-red-50 border border-red-100 text-red-650 text-xs rounded-2xl font-medium select-none text-left space-y-2"
+                className="mb-5 p-4 bg-red-50 border border-red-100 text-red-600 text-xs rounded-2xl font-medium select-none text-left space-y-2"
               >
                 <div className="flex items-center gap-2 font-bold text-red-700">
                   <AlertTriangle className="w-4 h-4" />
@@ -439,7 +442,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                 <p className="leading-relaxed">{errorMsg}</p>
                 
                 {isPopupBlocked && (
-                  <div className="mt-2.5 p-3 bg-white border border-red-100 rounded-xl space-y-1.5 text-[11px] text-slate-600">
+                  <div className="mt-2.5 p-3 bg-surface border border-red-100 rounded-xl space-y-1.5 text-[11px] text-slate-600">
                     <p className="font-bold text-slate-800">💡 Browser Settings & Setup Tips:</p>
                     <ul className="list-disc pl-4 space-y-1 leading-normal text-slate-500">
                       <li>
@@ -464,33 +467,45 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
               <form onSubmit={handleSignInSubmit} className="space-y-4">
                 {/* Username/Email Input */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">ADMIN &amp; AGENT EMAIL</label>
+                  <label htmlFor="login-email" className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">ADMIN &amp; AGENT EMAIL</label>
                   <div className="relative flex items-center">
                     <Mail className="absolute left-4 w-4.5 h-4.5 text-blue-500 flex-shrink-0" />
                     <input
+                      id="login-email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="elite@estateelite.pk"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-12 pr-4 py-2.5 focus:outline-none text-slate-800 font-sans text-xs transition-all shadow-xs"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-12 pr-4 py-3 focus:outline-none text-slate-800 font-sans text-sm transition-all shadow-xs"
                     />
                   </div>
                 </div>
 
                 {/* Password Input */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">SECURE KEY (PASSWORD)</label>
+                  <label htmlFor="login-password" className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">SECURE KEY (PASSWORD)</label>
                   <div className="relative flex items-center">
                     <Lock className="absolute left-4 w-4.5 h-4.5 text-blue-500 flex-shrink-0" />
                     <input
-                      type="password"
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
                       required
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-12 pr-4 py-2.5 focus:outline-none text-slate-800 font-sans text-xs transition-all shadow-xs"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-12 pr-12 py-3 focus:outline-none text-slate-800 font-sans text-sm transition-all shadow-xs"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 grid place-items-center w-8 h-8 rounded-full text-slate-400 hover:text-blue-600 transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
 
@@ -524,7 +539,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-full flex items-center gap-1.5 shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transition-all active:scale-95 text-[10px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-full flex items-center gap-1.5 shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transition-all active:scale-95 text-[11px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none"
                   >
                     {isSubmitting ? (
                       <>
@@ -544,7 +559,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-slate-100" />
                 </div>
-                <span className="relative bg-white px-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                <span className="relative bg-surface px-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                   Or Secure Auth
                 </span>
               </div>
@@ -555,7 +570,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isSubmitting}
-                  className="w-full py-2.5 px-4 border border-blue-200 hover:border-blue-300 rounded-2xl flex items-center justify-center gap-2.5 hover:bg-blue-50/30 transition-colors cursor-pointer bg-white text-slate-700 font-bold text-[10px] uppercase tracking-widest shadow-xs"
+                  className="w-full py-2.5 px-4 border border-blue-200 hover:border-blue-300 rounded-2xl flex items-center justify-center gap-2.5 hover:bg-blue-50/30 transition-colors cursor-pointer bg-surface text-slate-700 font-bold text-[10px] uppercase tracking-widest shadow-xs"
                 >
                   <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -591,14 +606,14 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       💡 Sandbox Environment OTP:
                     </p>
                     <p className="text-xs text-emerald-700 mt-1 leading-normal">
-                      Since real SMTP server credentials aren't configured yet, your registration OTP has been routed here: <strong className="text-emerald-900 font-extrabold text-sm font-mono select-all bg-white px-2 py-0.5 rounded border border-emerald-200">{sandboxOtp}</strong>. Feel free to copy-paste it!
+                      Since real SMTP server credentials aren't configured yet, your registration OTP has been routed here: <strong className="text-emerald-900 font-extrabold text-sm font-mono select-all bg-surface px-2 py-0.5 rounded border border-emerald-200">{sandboxOtp}</strong>. Feel free to copy-paste it!
                     </p>
                   </div>
                 )}
 
                 {/* OTP Input */}
                 <div className="space-y-1 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">6-Digit Verification Code (OTP)</label>
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">6-Digit Verification Code (OTP)</label>
                   <div className="relative flex items-center">
                     <Fingerprint className="absolute left-4 w-4.5 h-4.5 text-blue-500 flex-shrink-0" />
                     <input
@@ -608,7 +623,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       value={enteredOtp}
                       onChange={(e) => setEnteredOtp(e.target.value.replace(/[^0-9]/g, ''))}
                       placeholder="e.g. 123456"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-12 pr-4 py-3 focus:outline-none text-slate-850 font-mono text-center text-lg tracking-[0.25em] font-extrabold transition-all shadow-xs"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-12 pr-4 py-3 focus:outline-none text-slate-800 font-mono text-center text-lg tracking-[0.25em] font-extrabold transition-all shadow-xs"
                     />
                   </div>
                 </div>
@@ -639,7 +654,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-2xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/10 hover:shadow-lg transition-all active:scale-95 text-[10px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none mt-4"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-2xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/10 hover:shadow-lg transition-all active:scale-95 text-[11px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none mt-4"
                 >
                   {isSubmitting ? (
                     <>Completing Signup...</>
@@ -653,7 +668,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                 
                 {/* Name */}
                 <div className="space-y-1 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">Full Name</label>
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">Full Name</label>
                   <div className="relative flex items-center">
                     <User className="absolute left-4 w-4 h-4 text-blue-500 flex-shrink-0" />
                     <input
@@ -662,14 +677,14 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       value={registerName}
                       onChange={(e) => setRegisterName(e.target.value)}
                       placeholder="e.g. Faisal Iqbal"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-11 pr-4 py-2 text-xs focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div className="space-y-1 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">Email Address</label>
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">Email Address</label>
                   <div className="relative flex items-center">
                     <Mail className="absolute left-4 w-4 h-4 text-blue-500 flex-shrink-0" />
                     <input
@@ -678,14 +693,14 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       value={registerEmail}
                       onChange={(e) => setRegisterEmail(e.target.value)}
                       placeholder="e.g. faisal@estateelite.pk"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-11 pr-4 py-2 text-xs focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Role Selection Slider / Buttons */}
                 <div className="space-y-1">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">I am registering as an:</label>
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">I am registering as an:</label>
                   <div className="grid grid-cols-2 gap-3 pt-0.5">
                     <button
                       type="button"
@@ -716,7 +731,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
 
                 {/* Conditional Phone */}
                 <div className="space-y-1 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">
                     Phone Number {registerRole === 'agent' ? '(Required for Brokerage)' : '(Optional)'}
                   </label>
                   <div className="relative flex items-center">
@@ -727,14 +742,14 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       value={registerPhone}
                       onChange={(e) => setRegisterPhone(e.target.value)}
                       placeholder="e.g. +92 300 1234567"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-11 pr-4 py-2 text-xs focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Password */}
                 <div className="space-y-1 relative">
-                  <label className="text-[9px] text-slate-500 font-bold tracking-wider uppercase block">Secure Password</label>
+                  <label className="text-[10px] text-slate-500 font-bold tracking-wider uppercase block">Secure Password</label>
                   <div className="relative flex items-center">
                     <Lock className="absolute left-4 w-4 h-4 text-blue-500 flex-shrink-0" />
                     <input
@@ -743,7 +758,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                       value={registerPassword}
                       onChange={(e) => setRegisterPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl pl-11 pr-4 py-2 text-xs focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-surface rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none text-slate-800 font-sans shadow-xs transition-all"
                     />
                   </div>
                 </div>
@@ -773,7 +788,7 @@ export default function LoginView({ onLoginSuccess, onCancel }: LoginViewProps) 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-full flex items-center gap-1 shadow-md shadow-blue-500/10 hover:shadow-lg transition-all active:scale-95 text-[10px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-full flex items-center gap-1 shadow-md shadow-blue-500/10 hover:shadow-lg transition-all active:scale-95 text-[11px] uppercase tracking-widest disabled:opacity-50 cursor-pointer select-none"
                   >
                     {isSubmitting ? (
                       <>Signing Up...</>

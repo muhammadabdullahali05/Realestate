@@ -92,7 +92,7 @@ export default function AddPropertyView({
       </header>
 
       {/* Main interactive form */}
-      <div className="glass-card p-8 rounded-3xl border border-white/5 shadow-2xl relative">
+      <div className="glass-card p-8 rounded-3xl border border-outline-variant shadow-2xl relative">
         <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 blur-[80px] rounded-full pointer-events-none"></div>
 
         <form onSubmit={handleSubmitForm} className="space-y-6">
@@ -108,7 +108,7 @@ export default function AddPropertyView({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., DHA Phase 6 Smart Duplex"
               className={`w-full bg-surface-container border rounded-xl px-4 py-3.5 focus:outline-none text-on-surface font-sans text-body-lg transition-all ${
-                activeInput === 'title' ? 'border-primary ring-2 ring-primary/10' : 'border-white/10'
+                activeInput === 'title' ? 'border-primary ring-2 ring-primary/10' : 'border-outline-variant'
               }`}
             />
           </div>
@@ -125,7 +125,7 @@ export default function AddPropertyView({
               onChange={(e) => setAddress(e.target.value)}
               placeholder="e.g., Gulberg III, Lahore or Sector G-11, Islamabad"
               className={`w-full bg-surface-container border rounded-xl px-4 py-3.5 focus:outline-none text-on-surface font-sans text-body-lg transition-all ${
-                activeInput === 'address' ? 'border-primary ring-2 ring-primary/10' : 'border-white/10'
+                activeInput === 'address' ? 'border-primary ring-2 ring-primary/10' : 'border-outline-variant'
               }`}
             />
           </div>
@@ -137,7 +137,7 @@ export default function AddPropertyView({
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value as CityName)}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               >
                 <option value="Lahore">Lahore</option>
                 <option value="Islamabad">Islamabad</option>
@@ -149,7 +149,7 @@ export default function AddPropertyView({
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as PropertyType)}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               >
                 <option value="House">Luxury House</option>
                 <option value="Apartment">Modern Apartment</option>
@@ -168,7 +168,7 @@ export default function AddPropertyView({
                 onChange={(e) => setPriceRaw(Number(e.target.value))}
                 placeholder="e.g., 45000000"
                 className={`w-full bg-surface-container border rounded-xl px-4 py-3.5 focus:outline-none text-on-surface font-sans text-body-lg transition-all ${
-                  activeInput === 'price' ? 'border-primary ring-2 ring-primary/10' : 'border-white/10'
+                  activeInput === 'price' ? 'border-primary ring-2 ring-primary/10' : 'border-outline-variant'
                 }`}
               />
             </div>
@@ -183,7 +183,7 @@ export default function AddPropertyView({
                 min="0"
                 value={bedrooms}
                 onChange={(e) => setBedrooms(Number(e.target.value))}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function AddPropertyView({
                 min="0"
                 value={bathrooms}
                 onChange={(e) => setBathrooms(Number(e.target.value))}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               />
             </div>
 
@@ -205,7 +205,7 @@ export default function AddPropertyView({
                 min="100"
                 value={sqft}
                 onChange={(e) => setSqft(Number(e.target.value))}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               />
             </div>
           </div>
@@ -219,7 +219,7 @@ export default function AddPropertyView({
                 value={image}
                 onChange={(e) => setImage(e.target.value)}
                 placeholder="Paste an image URL, or select from preset assets below..."
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-lg"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-lg"
               />
             </div>
 
@@ -254,7 +254,7 @@ export default function AddPropertyView({
               <select
                 value={agentId}
                 onChange={(e) => setAgentId(e.target.value)}
-                className="w-full bg-surface-container border border-white/10 rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
+                className="w-full bg-surface-container border border-outline-variant rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary text-on-surface font-sans text-body-md"
               >
                 {agents.map((agent) => (
                   <option key={agent.id} value={agent.id}>
@@ -270,7 +270,7 @@ export default function AddPropertyView({
                 type="checkbox"
                 checked={isPremium}
                 onChange={(e) => setIsPremium(e.target.checked)}
-                className="w-5 h-5 accent-secondary-container border border-white/10 rounded cursor-pointer"
+                className="w-5 h-5 accent-secondary-container border border-outline-variant rounded cursor-pointer"
               />
               <label htmlFor="isPremiumCheck" className="text-body-lg text-on-surface cursor-pointer font-semibold select-none flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-secondary" /> Feature in Premium Showcase
@@ -283,7 +283,7 @@ export default function AddPropertyView({
             <button
               onClick={onCancel}
               type="button"
-              className="border border-white/10 hover:bg-white/5 text-on-surface-variant hover:text-on-surface font-bold py-3 px-8 rounded-full cursor-pointer transition-colors text-xs uppercase tracking-widest"
+              className="border border-outline-variant hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-bold py-3 px-8 rounded-full cursor-pointer transition-colors text-xs uppercase tracking-widest"
             >
               Cancel
             </button>
